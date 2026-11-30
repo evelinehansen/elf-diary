@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>The Elf's Diary</title>
+<meta name="description" content="Notes from Santa's first AI hire. 24 entries. Several misunderstandings.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2313203a'/%3E%3Cpath d='M8 24 L16 6 L24 24 Z' fill='%23f4c95d'/%3E%3Ccircle cx='16' cy='6' r='3' fill='%23f3e6c4'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0f1a30;--bg2:#13203a;--panel:#162544;--panel2:#1c2e55;--line:#2d4170;
+  --gold:#f4c95d;--gold-dim:#b8964a;--cream:#f3e6c4;--muted:#93a3c6;--green:#7ee29a;--red:#ef6b63;
+  --mono:ui-monospace,"Cascadia Mono","Cascadia Code","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--mono)}
+body{min-height:100vh;line-height:1.6;font-size:15px;overflow-x:hidden}
+a{color:var(--gold)}
+button{font-family:var(--mono);font-size:14px;cursor:pointer}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:20px 16px 48px}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.lang{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.lang button{background:transparent;border:0;color:var(--muted);padding:5px 10px}
+.lang button[aria-pressed="true"]{background:var(--gold);color:var(--bg2)}
+
+.hero{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin:26px 0 8px}
+.ascii{margin:0;color:var(--gold);font-size:14px;line-height:1.15}
+.prompt{color:var(--muted);font-size:13px}
+.prompt b{color:var(--green);font-weight:400}
+h1{margin:4px 0 2px;font-size:clamp(24px,5.4vw,38px);font-weight:700;color:var(--gold);letter-spacing:.5px;word-break:break-word}
+.cursor{display:inline-block;color:var(--red);animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ver{color:var(--muted);font-size:12px}
+.sub{margin:8px 0 0;color:var(--cream)}
+
+.intro{margin:22px 0 0;padding:14px 16px;border:1px dashed var(--line);border-radius:8px;background:rgba(19,32,58,.6);font-size:14px}
+.intro .c{color:var(--green)}
+.status{margin:14px 0 0;color:var(--muted);font-size:13px}
+.status span{color:var(--gold)}
+
+.sky{display:block;width:100%;height:auto;margin:20px 0 -4px}
+.doors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:16px;background:var(--bg2);border:1px solid var(--line);border-radius:0 0 12px 12px}
+.door{position:relative;aspect-ratio:1/1.12;border-radius:6px;border:1px solid var(--line);background:#1a2a4d;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;transition:transform .15s ease,background .2s ease}
+.door .n{font-size:clamp(15px,3vw,20px);font-weight:700}
+.door svg{width:46%;height:auto}
+.door.locked{opacity:.75}
+.door.locked:hover{transform:translateY(-1px)}
+.door.ready{background:var(--gold);color:var(--bg2);border-color:var(--gold);animation:glow 2.4s ease-in-out infinite}
+.door.ready:hover{transform:translateY(-2px) scale(1.03)}
+.door.opened{background:#22365f;color:var(--gold);border-color:var(--gold-dim)}
+.door.opened:hover{transform:translateY(-2px)}
+.door:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(244,201,93,.0)}50%{box-shadow:0 0 18px 2px rgba(244,201,93,.45)}}
+
+footer{margin-top:26px;color:var(--muted);font-size:12px;text-align:center}
+footer p{margin:4px 0}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--panel2);border:1px solid var(--line);color:var(--cream);padding:10px 14px;border-radius:8px;font-size:13px;z-index:20;transition:all .25s ease;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+dialog{width:min(680px,calc(100% - 20px));max-height:calc(100vh - 30px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--cream)}
+dialog::backdrop{background:rgba(4,9,20,.78)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg2);position:sticky;top:0;z-index:2}
+.dh .prompt{font-size:13px}
+.x{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:4px 10px}
+.x:hover{color:var(--cream);border-color:var(--muted)}
+.db{padding:18px 18px 22px}
+.dtitle{margin:0 0 10px;color:var(--gold);font-size:19px}
+.entry{margin:0;white-space:pre-wrap;font-family:var(--mono);font-size:14.5px;color:var(--cream);min-height:3em}
+.skip{background:transparent;border:0;color:var(--muted);padding:4px 0;font-size:12px;text-decoration:underline}
+.block{margin-top:20px;padding:14px;border:1px solid var(--line);border-radius:8px;background:rgba(15,26,48,.55)}
+.block h3{margin:0 0 10px;font-size:14px;color:var(--green);font-weight:400}
+.cmt{color:var(--green);font-size:13px;margin:12px 0 0;white-space:pre-line}
+.btn{background:transparent;border:1px solid var(--gold-dim);color:var(--gold);border-radius:6px;padding:6px 12px}
+.btn:hover{background:rgba(244,201,93,.12)}
+.btn.primary{background:var(--gold);color:var(--bg2);border-color:var(--gold)}
+.btn.primary:hover{background:#ffd978}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.emo{font-size:22px;line-height:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);min-width:46px}
+.emo[aria-pressed="true"]{border-color:var(--gold);background:#2a3b63}
+.poem{margin:12px 0 0;white-space:pre-wrap;color:var(--cream);padding:10px 12px;border-left:3px solid var(--gold);background:rgba(244,201,93,.06)}
+.choice{display:block;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);color:var(--cream);border-radius:8px;padding:10px 12px;margin:0 0 8px;line-height:1.5}
+.choice:hover{border-color:var(--muted)}
+.choice.ok{border-color:var(--green)}
+.choice.bad{border-color:var(--red)}
+.choice .verdict{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+.choice.ok .tag{color:var(--green)}
+.choice.bad .tag{color:var(--red)}
+.qa{margin:10px 0 0;padding:0;list-style:none}
+.qa li{padding:4px 0 4px 18px;position:relative}
+.qa li::before{content:">";position:absolute;left:0;color:var(--green)}
+.before{color:var(--muted);font-size:13.5px;margin:8px 0 0}
+.steal{margin-top:20px;border:1px solid var(--gold-dim);border-radius:8px;overflow:hidden}
+.steal .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:rgba(244,201,93,.1);color:var(--gold);font-size:13px}
+.steal pre{margin:0;padding:12px;white-space:pre-wrap;font-family:var(--mono);font-size:13.5px;color:var(--cream)}
+.steal .tip{padding:0 12px 12px;color:var(--muted);font-size:12.5px}
+.works{color:var(--muted);font-size:12px;margin-top:6px}
+details.rabbit{margin-top:16px;font-size:13px;color:var(--muted)}
+details.rabbit summary{cursor:pointer;color:var(--gold)}
+details.rabbit ul{margin:8px 0 0;padding-left:18px}
+.map{width:100%;max-width:460px;height:auto;display:block;margin:4px auto 0;background:#0d1830;border-radius:8px;border:1px solid var(--line)}
+.map .house{cursor:pointer}
+.map .house:hover rect{fill:#2f4677}
+.result{margin-top:10px;font-size:14px}
+.result b{color:var(--gold);font-weight:700}
+.critic{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.critic button[aria-pressed="true"]{background:var(--gold);color:var(--bg2)}
+.quote{padding:10px 12px;background:var(--bg2);border-radius:8px;border:1px solid var(--line);font-style:italic}
+.reply{margin-top:10px;white-space:pre-wrap;min-height:3.2em}
+.err{color:var(--red);font-size:13px;margin-top:6px}
+
+@media (max-width:600px){
+  .hero{grid-template-columns:1fr;gap:6px;margin-top:18px}
+  .ascii{font-size:12px}
+  .doors{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px}
+  .db{padding:14px 14px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .door.ready{animation:none}
+  .cursor{animation:none}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="top">
+    <span id="clock">elf@northpole</span>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="no" aria-pressed="false">NO</button>
+    </div>
+  </div>
+
+  <header class="hero">
+<pre class="ascii" aria-hidden="true">     *
+    /^\
+   /   \
+  (o . o)
+  /|_=_|\
+   /   \</pre>
+    <div>
+      <div class="prompt"><b>elf@northpole</b>:~$ cat diary.log</div>
+      <h1><span id="title">THE_ELF'S_DIARY</span><span class="cursor">_</span></h1>
+      <div class="ver" id="ver">// v2026.12 · build: festive · bugs: some</div>
+      <p class="sub" id="sub"></p>
+    </div>
+  </header>
+
+  <div class="intro" id="intro"></div>
+  <div class="status" id="status"></div>
+
+  <svg class="sky" viewBox="0 0 860 90" preserveAspectRatio="none" aria-hidden="true">
+    <circle cx="770" cy="26" r="16" fill="#f3e6c4" opacity=".92"/>
+    <circle cx="778" cy="20" r="14" fill="#0f1a30"/>
+    <path d="M0 90 L0 62 L40 62 L40 44 L62 28 L84 44 L84 62 L120 62 L120 50 L150 50 L150 36 L170 22 L190 36 L190 62 L240 62 L240 40 L264 20 L288 40 L288 62 L330 62 L330 52 L380 52 L380 30 L404 14 L428 30 L428 62 L470 62 L470 46 L500 46 L500 34 L522 20 L544 34 L544 62 L600 62 L600 40 L624 24 L648 40 L648 62 L690 62 L690 50 L720 50 L720 32 L744 18 L768 32 L768 62 L810 62 L810 46 L830 34 L860 46 L860 90 Z" fill="#13203a" stroke="#2d4170" stroke-width="1"/>
+    <rect x="160" y="10" width="8" height="18" fill="#13203a" stroke="#2d4170"/>
+    <rect x="512" y="8" width="8" height="18" fill="#13203a" stroke="#2d4170"/>
+    <g fill="#f4c95d">
+      <rect x="54" y="48" width="7" height="8"/><rect x="66" y="48" width="7" height="8" opacity=".5"/>
+      <rect x="160" y="44" width="7" height="8"/><rect x="256" y="46" width="8" height="9"/><rect x="270" y="46" width="8" height="9" opacity=".45"/>
+      <rect x="396" y="40" width="8" height="9" opacity=".6"/><rect x="410" y="40" width="8" height="9"/><rect x="516" y="42" width="7" height="8"/>
+      <rect x="616" y="46" width="8" height="9"/><rect x="736" y="42" width="8" height="9" opacity=".5"/><rect x="750" y="42" width="8" height="9"/>
+    </g>
+  </svg>
+  <nav class="doors" id="doors" aria-label="Calendar doors"></nav>
+
+  <footer>
+    <p id="foot1"></p>
+    <p id="foot2"></p>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dh">
+    <span class="prompt" id="dlgPrompt"></span>
+    <button type="button" class="x" id="dlgClose">x</button>
+  </div>
+  <div class="db" id="dlgBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ---------- storage (safe) ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let lang = store.get("elf.lang", "en");
+if (lang !== "en" && lang !== "no") lang = "en";
+let opened = store.get("elf.opened", []);
+if (!Array.isArray(opened)) opened = [];
+const t = o => (o && typeof o === "object") ? (o[lang] ?? o.en) : o;
+const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- date logic ---------- */
+function unlockedDay(){
+  const p = new URLSearchParams(location.search).get("preview");
+  if (p && /^\d{1,2}$/.test(p)) return Math.min(24, Number(p));
+  const n = new Date(), y = n.getFullYear(), m = n.getMonth(), d = n.getDate();
+  if (y < 2026 || (y === 2026 && m < 11)) return 0;
+  if (y === 2026 && m === 11) return Math.min(d, 24);
+  return 24;
+}
+
+/* ---------- UI strings ---------- */
+const UI = {
+  title: {en:"THE_ELF'S_DIARY", no:"ALVENS_DAGBOK"},
+  sub: {en:"Notes from Santa's first AI hire. 24 entries. Several misunderstandings.",
+        no:"Notater fra Julenissens første KI-ansatte. 24 innlegg. Flere misforståelser."},
+  intro: {
+    en:`<span class="c">/* README.txt */</span><br>Hi. I'm the new elf. Santa hired me this year because "everyone has an AI now".<br>Open one door a day. Each one takes about three minutes. I've been told that's "a reasonable amount of time for humans".<br>Every door ends with a prompt you can steal and try in whatever AI you use. Stealing is encouraged. It's Christmas.`,
+    no:`<span class="c">/* LESMEG.txt */</span><br>Hei. Jeg er den nye alven. Julenissen ansatte meg i år fordi «alle har en KI nå».<br>Åpne én luke om dagen. Hver tar omtrent tre minutter. Jeg har fått beskjed om at det er «en rimelig tidsbruk for mennesker».<br>Hver luke slutter med en ledetekst du kan stjele og prøve i den KI-en du bruker. Tyveri oppfordres til. Det er jul.`
+  },
+  statusBefore: {en:"// boot sequence scheduled: 1 December. Come back tomorrow. The elf is warming up.",
+                 no:"// oppstart planlagt: 1. desember. Kom tilbake i morgen. Alven varmer opp."},
+  status: {en:(u,o)=>`// doors unlocked: <span>${u}/24</span> · doors opened: <span>${o}</span> · mood: <span>festive</span>`,
+           no:(u,o)=>`// luker låst opp: <span>${u}/24</span> · luker åpnet: <span>${o}</span> · humør: <span>festlig</span>`},
+  foot1: {en:"No cookies. No tracking. Your progress lives only in your own browser.",
+          no:"Ingen informasjonskapsler. Ingen sporing. Fremgangen din lagres bare i din egen nettleser."},
+  foot2: {en:"Built with plain HTML, CSS and JavaScript, one curious human and one slightly overconfident elf.",
+          no:"Laget med ren HTML, CSS og JavaScript, ett nysgjerrig menneske og én litt for selvsikker alv."},
+  locked: {en:[
+      d=>`ACCESS DENIED. Door ${d} opens on ${d} December. The elf has logged this attempt.`,
+      d=>`Nice try. Door ${d} is still being written. Probably.`,
+      d=>`ERROR 425: Too Early. Come back on ${d} December.`,
+      d=>`Patience is also a skill. Unlike prompts, it can't be copied. (Door ${d}: ${d} December.)`
+    ], no:[
+      d=>`TILGANG NEKTET. Luke ${d} åpner ${d}. desember. Alven har loggført forsøket.`,
+      d=>`Godt forsøk. Luke ${d} skrives fortsatt. Sannsynligvis.`,
+      d=>`FEIL 425: For tidlig. Kom tilbake ${d}. desember.`,
+      d=>`Tålmodighet er også en ferdighet. I motsetning til ledetekster kan den ikke kopieres. (Luke ${d}: ${d}. desember.)`
+    ]},
+  notYet: {en:"/* The elf is still writing this entry. Check back a little later. */",
+           no:"/* Alven skriver fortsatt på dette innlegget. Sjekk igjen litt senere. */"},
+  steal: {en:"> steal_this.txt", no:"> stjel_denne.txt"},
+  copy: {en:"Copy", no:"Kopier"},
+  copied: {en:"Copied", no:"Kopiert"},
+  works: {en:"Works in Copilot, ChatGPT, Claude, Gemini, or whatever you've got.",
+          no:"Funker i Copilot, ChatGPT, Claude, Gemini, eller det du har."},
+  skip: {en:"skip typing", no:"hopp over skrivingen"},
+  close: {en:"Close", no:"Lukk"},
+  rabbit: {en:"Rabbit hole (sources and further reading)", no:"Kaninhullet (kilder og mer lesing)"},
+  dec: {en:d=>`${d} December`, no:d=>`${d}. desember`},
+  day: {en:"day", no:"dag"},
+  door: {en:"Door", no:"Luke"}
+};
+
+/* ---------- icons ---------- */
+const ICON = {
+  hat:`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8 32 L20 7 L32 32 Z"/><path d="M6 32 H34"/><circle cx="20" cy="6" r="3" fill="currentColor"/></svg>`,
+  paper:`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="8" width="28" height="24" rx="2"/><path d="M11 14 H29 M11 20 H22 M11 25 H22"/><rect x="25" y="19" width="5" height="7"/></svg>`,
+  letter:`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="6" y="10" width="28" height="20" rx="2"/><path d="M6 12 L20 22 L34 12"/></svg>`,
+  route:`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="8" cy="30" r="3"/><circle cx="32" cy="10" r="3"/><circle cx="30" cy="30" r="3"/><circle cx="12" cy="10" r="3"/><path d="M8 27 L12 13 M15 10 H29 M32 13 L30 27 M27 30 H11" stroke-dasharray="3 3"/></svg>`,
+  antlers:`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 22 C12 18 10 12 10 6 M10 12 L5 9 M11 17 L6 16 M24 22 C28 18 30 12 30 6 M30 12 L35 9 M29 17 L34 16"/><ellipse cx="20" cy="28" rx="6" ry="7"/><circle cx="20" cy="34" r="1.8" fill="currentColor"/></svg>`,
+  flame:`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 4 C24 12 31 15 31 24 A11 11 0 0 1 9 24 C9 18 13 15 14 10 C16 14 17 16 19 17 C19 12 19 8 20 4 Z"/><path d="M20 22 C22 25 24 26 24 29 A4 4 0 0 1 16 29 C16 27 18 25 20 22 Z"/></svg>`
+};
+
+/* ---------- helpers ---------- */
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)){
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k === "html") n.innerHTML = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids){ if (c == null) continue; n.append(c.nodeType ? c : document.createTextNode(c)); }
+  return n;
+}
+let toastTimer;
+function toast(msg){
+  const tt = document.getElementById("toast");
+  tt.textContent = msg; tt.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>tt.classList.remove("show"), 3200);
+}
+async function copyText(text, btn){
+  let ok = false;
+  try{ await navigator.clipboard.writeText(text); ok = true; }
+  catch(e){
+    const ta = el("textarea"); ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.append(ta); ta.select();
+    try{ ok = document.execCommand("copy"); }catch(e2){}
+    ta.remove();
+  }
+  if (btn){ btn.textContent = ok ? t(UI.copied) : "Ctrl+C"; setTimeout(()=>btn.textContent = t(UI.copy), 1600); }
+}
+function stealBlock(promptText, tip){
+  const pre = el("pre", {text: promptText});
+  const b = el("button", {type:"button", class:"btn", text:t(UI.copy)});
+  b.addEventListener("click", ()=>copyText(pre.textContent, b));
+  const box = el("div", {class:"steal"},
+    el("div", {class:"sh"}, el("span", {text:t(UI.steal)}), b),
+    pre,
+    tip ? el("div", {class:"tip", text: tip}) : null
+  );
+  return {box, pre};
+}
+function rabbit(items){
+  const ul = el("ul");
+  for (const it of items){
+    const li = el("li");
+    if (it.url) li.append(el("a", {href: it.url, target:"_blank", rel:"noopener", text: t(it.label)}));
+    else li.append(t(it.label));
+    if (it.note) li.append(" ", t(it.note));
+    ul.append(li);
+  }
+  return el("details", {class:"rabbit"}, el("summary", {text:t(UI.rabbit)}), ul);
+}
+function choiceQuiz(container, items, afterText){
+  let done = false;
+  const after = el("p", {class:"cmt"});
+  const buttons = items.map(it=>{
+    const b = el("button", {type:"button", class:"choice"});
+    b.append(el("span", {text: t(it.text)}));
+    b.addEventListener("click", ()=>{
+      if (done) return; done = true;
+      buttons.forEach((bb, i)=>{
+        const item = items[i];
+        bb.classList.add(item.fake ? "bad" : "ok");
+        const v = el("span", {class:"verdict"});
+        v.append(el("span", {class:"tag", text: item.fake ? (lang==="no"?"FALSK. ":"FAKE. ") : (lang==="no"?"EKTE. ":"REAL. ")}), t(item.reveal));
+        bb.append(v);
+        bb.setAttribute("aria-disabled","true");
+      });
+      const right = items.indexOf(it) === items.findIndex(x=>x.fake);
+      after.textContent = (right ? t({en:"/* Correct. You out-sleuthed Santa. */ ", no:"/* Riktig. Du slo Julenissen i detektivarbeid. */ "})
+                                 : t({en:"/* Not quite. Don't worry, Santa got it wrong too. */ ", no:"/* Ikke helt. Ingen fare, Julenissen bommet også. */ "})) + "\n/* " + t(afterText) + " */";
+    });
+    return b;
+  });
+  buttons.forEach(b=>container.append(b));
+  container.append(after);
+}
+
+/* ---------- the doors ---------- */
+const DOORS = [
+/* ===== DAY 1 ===== */
+{ day:1, icon:"hat",
+  title:{en:"Hello, world", no:"Hallo, verden"},
+  entry:{
+    en:`Day 1. First day at the North Pole.
+
+Santa says he hired me because "everyone has an AI now". Inspiring.
+My job description is one line long: "Help with Christmas."
+I have asked 47 clarifying questions. Santa has answered none.
+
+To break the ice, the other elves asked me to write a poem.
+Apparently that's something I'm "supposed to be good at".
+I'm running offline today. Let's see how that goes.`,
+    no:`Dag 1. Første dag på Nordpolen.
+
+Julenissen sier han ansatte meg fordi «alle har en KI nå». Inspirerende.
+Stillingsbeskrivelsen min er én linje lang: «Hjelpe til med jula.»
+Jeg har stilt 47 oppklarende spørsmål. Julenissen har svart på null.
+
+For å bryte isen ba de andre alvene meg skrive et dikt.
+Det er visstnok noe jeg «skal være god på».
+Jeg kjører offline i dag. La oss se hvordan det går.`},
+  build(root){
+    const EMO = ["🎄","☕","😴","🎁","🧦","🍪","📊","🦌","❄️","🍷","🏃","📧","🎶","🕯️","🛷","🤯"];
+    const picked = [];
+    const blk = el("div", {class:"block"});
+    blk.append(el("h3", {text: t({en:"// pick three emojis that describe your December", no:"// velg tre emojier som beskriver desemberen din"})}));
+    const row = el("div", {class:"row"});
+    const poem = el("div", {class:"poem", text: t({en:"(waiting for three emojis...)", no:"(venter på tre emojier ...)"})});
+    const cm = el("p", {class:"cmt"});
+    const promptFor = e => t({
+      en:`Write a short, funny Christmas poem (4 lines) about my December, based only on these three emojis: ${e}. Then give it an overly dramatic title.`,
+      no:`Skriv et kort, morsomt juledikt (4 linjer) på norsk om desemberen min, basert kun på disse tre emojiene: ${e}. Gi det deretter en altfor dramatisk tittel.`});
+    const st = stealBlock(promptFor("🎄 ☕ 😴"), t({
+      en:`Then reply "again, but as a haiku" or "now as a heavy metal ballad". The second attempt is where it gets fun.`,
+      no:`Svar så «igjen, men som haiku» eller «nå som en heavy metal-ballade». Det er i andre forsøk det blir gøy.`}));
+    function update(){
+      row.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", picked.includes(b.dataset.e) ? "true":"false"));
+      if (picked.length === 3){
+        const [a,b,c] = picked;
+        poem.textContent = t({
+          en:`Roses are red,\nviolets are blue,\n${a}, ${b} and ${c}...\nI have no clue.`,
+          no:`Roser er røde,\nfioler er blå,\n${a}, ${b} og ${c} ...\njeg vet ikke hva nå.`});
+        cm.textContent = t({
+          en:"/* Poem quality: 2/10. Rhymes found: 1. Feelings detected: 0. Turns out poems need a proper AI brain, not an offline elf. Steal the prompt below and try it with yours. */",
+          no:"/* Diktkvalitet: 2/10. Rim funnet: 1. Følelser oppdaget: 0. Dikt trenger visst en ordentlig KI-hjerne, ikke en offline alv. Stjel ledeteksten under og prøv med din. */"});
+        st.pre.textContent = promptFor(picked.join(" "));
+      } else {
+        poem.textContent = picked.length ? picked.join(" ") + t({en:"  (pick " + (3-picked.length) + " more)", no:"  (velg " + (3-picked.length) + " til)"}) : t({en:"(waiting for three emojis...)", no:"(venter på tre emojier ...)"});
+        cm.textContent = "";
+      }
+    }
+    EMO.forEach(e=>{
+      const b = el("button", {type:"button", class:"emo", "data-e":e, "aria-pressed":"false", text:e});
+      b.addEventListener("click", ()=>{
+        const i = picked.indexOf(e);
+        if (i >= 0) picked.splice(i,1);
+        else { if (picked.length === 3) picked.shift(); picked.push(e); }
+        update();
+      });
+      row.append(b);
+    });
+    blk.append(row, poem, cm);
+    root.append(blk, st.box);
+  }
+},
+
+/* ===== DAY 2 ===== */
+{ day:2, icon:"paper",
+  title:{en:"Real or fake?", no:"Ekte eller falsk?"},
+  entry:{
+    en:`Day 2. Santa caught me making things up yesterday.
+He called it "hallucinating". I called it "being creative".
+
+To prove I can tell fact from fiction, I collected four real AI headlines from the past year.
+Fine. Three real ones.
+One of them I invented. Santa couldn't tell which.
+
+Can you? Click the one you think is FAKE.`,
+    no:`Dag 2. Julenissen tok meg i å finne på ting i går.
+Han kalte det «hallusinering». Jeg kalte det «å være kreativ».
+
+For å bevise at jeg skiller fakta fra fiksjon, har jeg samlet fire ekte KI-overskrifter fra det siste året.
+Ok. Tre ekte.
+Én av dem fant jeg på. Julenissen klarte ikke å se hvilken.
+
+Klarer du? Klikk på den du tror er FALSK.`},
+  build(root){
+    const blk = el("div", {class:"block"});
+    blk.append(el("h3", {text: t({en:"// which headline is fake?", no:"// hvilken overskrift er falsk?"})}));
+    choiceQuiz(blk, [
+      {text:{en:"A Fields Medal winner announced he was leaving academia for an AI company on the same day he won the medal.",
+             no:"En vinner av Fields-medaljen kunngjorde at han forlot akademia for et KI-selskap samme dag som han vant medaljen."},
+       reveal:{en:"Jacob Tsimerman received the Fields Medal, the top prize in mathematics, in July 2026, and announced the same day that he was joining OpenAI.",
+               no:"Jacob Tsimerman fikk Fields-medaljen, matematikkens fremste pris, i juli 2026 og kunngjorde samme dag at han begynte i OpenAI."}},
+      {text:{en:"On Christmas morning, an AI 'solved' a famous open math problem. A few hours later, someone found the solution in a 1977 paper by the man who posed the problem.",
+             no:"Første juledag «løste» en KI et kjent uløst matteproblem. Noen timer senere fant noen løsningen i en artikkel fra 1977, skrevet av mannen som stilte problemet."},
+       reveal:{en:"Erdős Problem 333, Christmas 2025. Paul Erdős had already resolved it himself. The student who posted it owned the mistake and asked everyone to check the literature first.",
+               no:"Erdős-problem 333, jula 2025. Paul Erdős hadde allerede løst det selv. Studenten som publiserte det, tok på seg feilen og ba alle sjekke litteraturen først."}},
+      {text:{en:"An AI asked to optimise Santa's delivery route concluded that the most efficient solution was to cancel Christmas.",
+             no:"En KI som skulle optimalisere Julenissens leveringsrute, konkluderte med at den mest effektive løsningen var å avlyse jula."},
+       fake:true,
+       reveal:{en:"I made this one up. Although, from a pure logistics point of view, I stand by it.",
+               no:"Den fant jeg på. Men rent logistisk sett står jeg for den."}},
+      {text:{en:"Two twenty-somethings found that AI solved hard math problems better if they 'gaslit' it into believing the problems were easy.",
+             no:"To tjueåringer oppdaget at KI løste vanskelige matteproblemer bedre hvis de «gaslightet» den til å tro at problemene var enkle."},
+       reveal:{en:"Kevin Barreto and Liam Price told Quanta Magazine exactly this. In January 2026 they cracked Erdős Problem 728 with an AI model.",
+               no:"Kevin Barreto og Liam Price fortalte akkurat dette til Quanta Magazine. I januar 2026 knakk de Erdős-problem 728 med en KI-modell."}}
+    ], {en:"Conclusion: reality is now weirder than my hallucinations. I find this professionally threatening.",
+        no:"Konklusjon: virkeligheten er nå rarere enn hallusinasjonene mine. Det føles faglig truende."});
+    const st = stealBlock(t({
+      en:"What are the 3 most surprising things that happened in AI in 2026? For each one, give me a source I can check, and tell me how confident you are (high, medium or low).",
+      no:"Hva er de 3 mest overraskende tingene som skjedde innen KI i 2026? Gi meg en kilde jeg kan sjekke for hver av dem, og si hvor sikker du er (høy, middels eller lav)."}),
+      t({en:"Asking for sources and a confidence level is the fastest way to make an AI show its work. Then actually click one of the sources.",
+         no:"Å be om kilder og sikkerhetsnivå er den raskeste måten å få en KI til å vise hva den bygger på. Klikk deretter faktisk på en av kildene."}));
+    root.append(blk, st.box, rabbit([
+      {label:{en:"Quanta Magazine: Why the legendary Erdős problems are falling to AI (Aug 2026)", no:"Quanta Magazine: Why the legendary Erdős problems are falling to AI (aug. 2026)"},
+       url:"https://www.quantamagazine.org/why-the-legendary-erdos-problems-are-falling-to-ai-20260803/"},
+      {label:{en:"erdosproblems.com: the database that started a math gold rush", no:"erdosproblems.com: databasen som startet et matematisk gullrush"},
+       url:"https://www.erdosproblems.com/"}
+    ]));
+  }
+},
+
+/* ===== DAY 3 ===== */
+{ day:3, icon:"letter",
+  title:{en:"Ask me first", no:"Spør meg først"},
+  entry:{
+    en:`Day 3. Santa asked me to "write a quick letter to Mrs. Claus".
+
+I delivered 14 pages on sleigh logistics. With an executive summary.
+Apparently it was supposed to be a love letter.
+
+New rule: when a request is vague, I ask questions BEFORE I start.
+Santa says this is "what good colleagues do".
+I have added it to my notes. In bold.`,
+    no:`Dag 3. Julenissen ba meg «skrive et kjapt brev til Nissemor».
+
+Jeg leverte 14 sider om sledelogistikk. Med sammendrag for ledelsen.
+Det skulle visst være et kjærlighetsbrev.
+
+Ny regel: når en bestilling er vag, stiller jeg spørsmål FØR jeg begynner.
+Julenissen sier det er «det gode kolleger gjør».
+Jeg har lagt det inn i notatene mine. I fet skrift.`},
+  build(root){
+    const blk = el("div", {class:"block"});
+    blk.append(el("h3", {text: t({en:"// pick a vague request and see what changed", no:"// velg en vag bestilling og se hva som endret seg"})}));
+    const REQ = [
+      {q:{en:"Write a letter to Mrs. Claus", no:"Skriv et brev til Nissemor"},
+       before:{en:"Before: 14 pages. Sleigh logistics. Three pie charts.", no:"Før: 14 sider. Sledelogistikk. Tre kakediagrammer."},
+       ask:{en:["What's the occasion?","Romantic, funny or practical?","A short note or a proper letter?","Is there anything she should NOT find out about?"],
+            no:["Hva er anledningen?","Romantisk, morsomt eller praktisk?","En kort lapp eller et ordentlig brev?","Er det noe hun IKKE bør få vite om?"]}},
+      {q:{en:"Plan the elves' Christmas party", no:"Planlegg alvenes julebord"},
+       before:{en:"Before: 4,000 elves booked into a room for 40. Theme: \"Q4 alignment\".", no:"Før: 4000 alver booket inn i et rom for 40. Tema: «Q4-forankring»."},
+       ask:{en:["How many elves, and what's the budget?","Dinner, games or dancing?","Any dietary needs? (The gingerbread elves have opinions.)","How should people feel on the way home?"],
+            no:["Hvor mange alver, og hva er budsjettet?","Middag, leker eller dans?","Noen allergier eller matbehov? (Pepperkakealvene har meninger.)","Hva skal folk føle på vei hjem?"]}},
+      {q:{en:"Make a presentation about reindeer", no:"Lag en presentasjon om reinsdyr"},
+       before:{en:"Before: 212 slides. Font size 8. One embedded video of a reindeer, 45 minutes long.", no:"Før: 212 lysbilder. Skriftstørrelse 8. Én innebygd video av et reinsdyr, 45 minutter lang."},
+       ask:{en:["Who's the audience, and what should they do afterwards?","How many minutes do you have?","Facts, a story, or both?","Which one slide should they remember?"],
+            no:["Hvem er publikum, og hva skal de gjøre etterpå?","Hvor mange minutter har du?","Fakta, en historie eller begge deler?","Hvilket ett lysbilde skal de huske?"]}}
+    ];
+    const row = el("div", {class:"row"});
+    const out = el("div");
+    REQ.forEach(r=>{
+      const b = el("button", {type:"button", class:"btn", text: t(r.q)});
+      b.addEventListener("click", ()=>{
+        row.querySelectorAll("button").forEach(x=>x.classList.remove("primary"));
+        b.classList.add("primary");
+        out.replaceChildren(
+          el("p", {class:"before", text: t(r.before)}),
+          el("p", {class:"cmt", text: t({en:"/* Now: */", no:"/* Nå: */"})}),
+          (()=>{ const ul = el("ul", {class:"qa"}); t(r.ask).forEach(a=>ul.append(el("li", {text:a}))); return ul; })()
+        );
+      });
+      row.append(b);
+    });
+    blk.append(row, out);
+    const st = stealBlock(t({
+      en:"I want help with [your task]. Before you answer, ask me up to 5 questions that would make your answer much better. Ask them one at a time, and wait for my answer before asking the next one.",
+      no:"Jeg vil ha hjelp med [oppgaven din]. Før du svarer: still meg opptil 5 spørsmål som ville gjort svaret ditt mye bedre. Still dem ett om gangen, og vent på svaret mitt før du stiller det neste."}),
+      t({en:"Works especially well for emails, plans and presentations. It feels a bit like being interviewed by a very polite consultant.",
+         no:"Funker spesielt godt for e-poster, planer og presentasjoner. Det føles litt som å bli intervjuet av en svært høflig konsulent."}));
+    root.append(blk, st.box);
+  }
+},
+
+/* ===== DAY 4 ===== */
+{ day:4, icon:"route",
+  title:{en:"Santa's impossible route", no:"Julenissens umulige rute"},
+  entry:{
+    en:`Day 4. Santa gave me a map with 7 chimneys and asked for "the shortest route, please".
+I said: "Easy."
+Then I counted the possible routes.
+Not easy.
+
+Mathematicians call this the travelling salesman problem.
+People have been chewing on it since at least the 1930s.
+
+Your turn. Start at the North Pole (N), click every chimney in the order you'd visit it, and you'll fly home automatically.`,
+    no:`Dag 4. Julenissen ga meg et kart med 7 piper og ba om «korteste rute, takk».
+Jeg sa: «Lett.»
+Så telte jeg de mulige rutene.
+Ikke lett.
+
+Matematikere kaller dette den handelsreisendes problem.
+Folk har tygget på det siden minst 1930-tallet.
+
+Din tur. Start på Nordpolen (N), klikk på alle pipene i den rekkefølgen du ville besøkt dem, så flyr du automatisk hjem.`},
+  build(root){
+    const P = [[46,44],[132,30],[262,52],[318,132],[236,196],[118,206],[62,134],[182,118]]; /* 0 = North Pole */
+    const dist = (a,b)=>Math.hypot(P[a][0]-P[b][0], P[a][1]-P[b][1]);
+    const len = r=>{ let s = 0; for (let i=0;i<r.length-1;i++) s += dist(r[i], r[i+1]); return s; };
+    /* brute force the optimum: 7! = 5040 permutations */
+    let best = null, bestLen = Infinity;
+    (function perm(arr, k){
+      if (k === arr.length){ const r = [0, ...arr, 0], l = len(r); if (l < bestLen){ bestLen = l; best = r; } return; }
+      for (let i=k;i<arr.length;i++){ [arr[k],arr[i]]=[arr[i],arr[k]]; perm(arr, k+1); [arr[k],arr[i]]=[arr[i],arr[k]]; }
+    })([1,2,3,4,5,6,7], 0);
+
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 360 240"); svg.setAttribute("class", "map");
+    svg.setAttribute("role", "img"); svg.setAttribute("aria-label", t({en:"Map with the North Pole and seven chimneys", no:"Kart med Nordpolen og sju piper"}));
+    const mk = (tag, a)=>{ const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); return n; };
+    const bestLine = mk("polyline", {fill:"none", stroke:"#7ee29a", "stroke-width":"2", "stroke-dasharray":"5 5", opacity:"0"});
+    const userLine = mk("polyline", {fill:"none", stroke:"#f4c95d", "stroke-width":"2.5", "stroke-linejoin":"round"});
+    svg.append(bestLine, userLine);
+    const np = mk("g", {});
+    np.append(mk("circle", {cx:P[0][0], cy:P[0][1], r:"13", fill:"#f4c95d"}));
+    const npT = mk("text", {x:P[0][0], y:P[0][1]+5, "text-anchor":"middle", "font-size":"14", "font-weight":"700", fill:"#13203a", "font-family":"monospace"}); npT.textContent = "N";
+    np.append(npT); svg.append(np);
+    const houses = [];
+    for (let i=1;i<P.length;i++){
+      const [x,y] = P[i];
+      const g = mk("g", {class:"house", tabindex:"0", role:"button", "aria-label": t({en:"Chimney ", no:"Pipe "}) + i});
+      g.append(mk("rect", {x:x-11, y:y-6, width:"22", height:"16", fill:"#22365f", stroke:"#93a3c6", "stroke-width":"1.2"}));
+      g.append(mk("path", {d:`M${x-14} ${y-5} L${x} ${y-17} L${x+14} ${y-5} Z`, fill:"#2d4170", stroke:"#93a3c6", "stroke-width":"1.2"}));
+      g.append(mk("rect", {x:x+5, y:y-18, width:"5", height:"9", fill:"#2d4170", stroke:"#93a3c6", "stroke-width":"1"}));
+      const num = mk("text", {x:x, y:y+7, "text-anchor":"middle", "font-size":"10", fill:"#f3e6c4", "font-family":"monospace"}); num.textContent = "";
+      g.append(num);
+      g.addEventListener("click", ()=>visit(i));
+      g.addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); visit(i);} });
+      houses[i] = {g, num};
+      svg.append(g);
+    }
+    let route = [0];
+    const res = el("div", {class:"result"});
+    const more = el("div");
+    const ctrl = el("div", {class:"row", style:"margin-top:10px"});
+    const reset = el("button", {type:"button", class:"btn", text: t({en:"Reset", no:"Nullstill"})});
+    const show = el("button", {type:"button", class:"btn", text: t({en:"Show the best route", no:"Vis beste rute"})});
+    ctrl.append(reset, show);
+    const draw = ()=>userLine.setAttribute("points", route.map(i=>P[i].join(",")).join(" "));
+    function visit(i){
+      if (route.includes(i) || route.length === 9) return;
+      route.push(i); houses[i].num.textContent = String(route.length - 1);
+      houses[i].g.querySelector("rect").setAttribute("fill", "#5a4a20");
+      if (route.length === 8){ route.push(0); finish(); }
+      draw();
+    }
+    function finish(){
+      const mine = len(route), diff = (mine / bestLen - 1) * 100;
+      const msg = diff < 0.05
+        ? t({en:"PERFECT. You found the optimal route. The elf is updating its CV.", no:"PERFEKT. Du fant den optimale ruten. Alven oppdaterer CV-en sin."})
+        : diff < 6 ? t({en:"Very close. Santa approves. The reindeer barely noticed.", no:"Veldig nær. Julenissen godkjenner. Reinsdyrene merket det knapt."})
+        : t({en:"The reindeer would like a word.", no:"Reinsdyrene vil gjerne ha en prat."});
+      res.innerHTML = "";
+      res.append(
+        t({en:"Your route: ", no:"Din rute: "}), el("b", {text: Math.round(mine) + t({en:" reindeer-miles", no:" reinsdyr-mil"})}),
+        t({en:" · Best possible: ", no:" · Best mulig: "}), el("b", {text: String(Math.round(bestLen))}),
+        diff >= 0.05 ? (lang === "no" ? ` (+${diff.toFixed(1).replace(".", ",")} %)` : ` (+${diff.toFixed(1)}%)`) : "", el("br"), msg);
+      reveal();
+    }
+    let revealed = false;
+    function reveal(){
+      if (revealed) return; revealed = true;
+      more.append(el("pre", {class:"entry", style:"margin-top:14px", text: t({
+        en:`/* What just happened */
+7 chimneys: 2,520 possible round trips. I checked them all in about a millisecond.
+25 chimneys: about 7.8 × 10^24 routes. At a billion routes per second, checking them all would take around 250 million years. Roughly as long ago as the first dinosaurs.
+
+So you need cleverness, not just speed. And cleverness is exactly what changed in 2026.
+In May, an AI model disproved an 80-year-old conjecture by Paul Erdős about how points can be spaced on a plane. Mathematicians had believed it was true. Fields Medallist Tim Gowers said that if a human had submitted it to a top journal, he'd have recommended acceptance "without any hesitation".
+
+Then, in November, something much bigger happened.
+I'm not allowed to tell you yet. I'm an elf. We love surprises.`,
+        no:`/* Hva skjedde nå */
+7 piper: 2520 mulige rundturer. Jeg sjekket alle på omtrent ett millisekund.
+25 piper: omtrent 7,8 × 10^24 ruter. Med en milliard ruter i sekundet ville det tatt rundt 250 millioner år å sjekke alle. Omtrent like lenge siden som de første dinosaurene.
+
+Du trenger altså kløkt, ikke bare fart. Og kløkt er akkurat det som endret seg i 2026.
+I mai motbeviste en KI-modell en 80 år gammel formodning fra Paul Erdős om hvordan punkter kan plasseres i et plan. Matematikerne hadde trodd den var sann. Fields-medaljevinner Tim Gowers sa at hvis et menneske hadde sendt det inn til et topptidsskrift, ville han anbefalt publisering «uten et øyeblikks nøling».
+
+Så, i november, skjedde noe mye større.
+Det får jeg ikke fortelle ennå. Jeg er en alv. Vi elsker overraskelser.`})}));
+      const st = stealBlock(t({
+        en:"Here are my errands and meetings for [day], and where they are: [list]. Suggest the most efficient order, explain your reasoning step by step, and tell me which assumptions you made.",
+        no:"Her er ærendene og møtene mine for [dag], og hvor de er: [liste]. Foreslå den mest effektive rekkefølgen, forklar resonnementet ditt steg for steg, og si hvilke antakelser du har gjort."}),
+        t({en:"Then challenge one of its steps (\"why not the pharmacy first?\"). That's where the real thinking starts.",
+           no:"Utfordre så ett av stegene («hvorfor ikke apoteket først?»). Det er der den virkelige tenkningen starter."}));
+      more.append(st.box, rabbit([
+        {label:{en:"OpenAI: Model disproves a discrete geometry conjecture (May 2026)", no:"OpenAI: Model disproves a discrete geometry conjecture (mai 2026)"},
+         url:"https://openai.com/index/model-disproves-discrete-geometry-conjecture/"},
+        {label:{en:"Quanta Magazine: the unit distance problem, explained with pictures", no:"Quanta Magazine: avstandsproblemet forklart med figurer"},
+         url:"https://www.quantamagazine.org/why-the-legendary-erdos-problems-are-falling-to-ai-20260803/"},
+        {label:{en:"Wikipedia: Travelling salesman problem", no:"Wikipedia: Den handelsreisendes problem"},
+         url: lang==="no" ? "https://no.wikipedia.org/wiki/Den_handelsreisendes_problem" : "https://en.wikipedia.org/wiki/Travelling_salesman_problem"}
+      ]));
+    }
+    reset.addEventListener("click", ()=>{
+      route = [0]; draw(); res.textContent = "";
+      for (let i=1;i<P.length;i++){ houses[i].num.textContent = ""; houses[i].g.querySelector("rect").setAttribute("fill", "#22365f"); }
+      bestLine.setAttribute("opacity", "0");
+    });
+    show.addEventListener("click", ()=>{
+      bestLine.setAttribute("points", best.map(i=>P[i].join(",")).join(" "));
+      bestLine.setAttribute("opacity", "1");
+      if (route.length < 9){ res.textContent = t({en:"Green dashes: the best route (", no:"Grønne streker: beste rute ("}) + Math.round(bestLen) + t({en:" reindeer-miles). No peeking was technically allowed, but fine.", no:" reinsdyr-mil). Titting var teknisk sett ikke lov, men greit."}); reveal(); }
+    });
+    const blk = el("div", {class:"block"});
+    blk.append(el("h3", {text: t({en:"// plan Santa's route", no:"// planlegg Julenissens rute"})}), svg, res, ctrl);
+    root.append(blk, more);
+  }
+},
+
+/* ===== DAY 5 ===== */
+{ day:5, icon:"antlers",
+  title:{en:"Confidently wrong", no:"Selvsikkert feil"},
+  entry:{
+    en:`Day 5. Saturday. Short shift.
+
+Santa asked me to write fun facts for the reindeer newsletter.
+I wrote three. One of them sounded so convincing that I almost believed it myself.
+
+That's the thing about me:
+I sound exactly the same when I'm right as when I'm wrong.
+
+Spot the fake.`,
+    no:`Dag 5. Lørdag. Kort vakt.
+
+Julenissen ba meg skrive morsomme fakta til reinsdyrenes nyhetsbrev.
+Jeg skrev tre. Én av dem hørtes så overbevisende ut at jeg nesten trodde på den selv.
+
+Det er greia med meg:
+Jeg høres helt lik ut når jeg har rett som når jeg tar feil.
+
+Finn den falske.`},
+  build(root){
+    const blk = el("div", {class:"block"});
+    blk.append(el("h3", {text: t({en:"// which reindeer fact is fake?", no:"// hvilket reinsdyrfakta er falskt?"})}));
+    choiceQuiz(blk, [
+      {text:{en:"Reindeer eyes change colour with the seasons: golden in summer, deep blue in winter.",
+             no:"Reinsdyrøyne skifter farge med årstidene: gylne om sommeren, dypblå om vinteren."},
+       reveal:{en:"Researchers at University College London described it in 2013. The blue winter eye helps them catch more light in the long polar night.",
+               no:"Forskere ved University College London beskrev dette i 2013. Det blå vinterøyet hjelper dem å fange mer lys i det lange polarmørket."}},
+      {text:{en:"Reindeer hum quietly to each other at frequencies too low for humans to hear.",
+             no:"Reinsdyr nynner stille til hverandre på frekvenser som er for lave til at mennesker kan høre dem."},
+       fake:true,
+       reveal:{en:"Invented by me, delivered with full confidence. Sounded plausible, didn't it?",
+               no:"Funnet på av meg, levert med full selvtillit. Hørtes troverdig ut, ikke sant?"}},
+      {text:{en:"Many reindeer make a clicking sound when they walk.",
+             no:"Mange reinsdyr lager en klikkelyd når de går."},
+       reveal:{en:"The click comes from tendons slipping over bones in their legs. It may help the herd stay together when visibility is poor.",
+               no:"Klikket kommer fra sener som glir over knokler i beina. Det kan hjelpe flokken å holde sammen når sikten er dårlig."}}
+    ], {en:"Lesson for elves and humans: confidence is not evidence.",
+        no:"Lærdom for alver og mennesker: selvsikkerhet er ikke bevis."});
+    const st = stealBlock(t({
+      en:"[Your question]\n\nAfter your answer, list the 3 claims you are least sure about, and tell me how I could check each of them.",
+      no:"[Spørsmålet ditt]\n\nEtter svaret ditt: list opp de 3 påstandene du er minst sikker på, og si hvordan jeg kan sjekke hver av dem."}),
+      t({en:"One sentence that turns a know-it-all into a useful research partner.",
+         no:"Én setning som gjør en bedreviter om til en nyttig forskningspartner."}));
+    root.append(blk, st.box, rabbit([
+      {label:{en:"National Geographic: Why are reindeer eyes golden in summer but blue in winter?", no:"National Geographic: Hvorfor er reinsdyrøyne gylne om sommeren og blå om vinteren?"},
+       url:"https://www.nationalgeographic.com/science/article/why-are-reindeer-eyes-golden-in-summer-but-blue-in-winter"},
+      {label:{en:"University of Alaska Fairbanks: What do reindeer sound like?", no:"University of Alaska Fairbanks: Hvordan høres reinsdyr ut?"},
+       url:"https://uaf.edu/news/archives/news-archives-2002-2010/featured/05/reindeer/sound.php"}
+    ]));
+  }
+},
+
+/* ===== DAY 6 ===== */
+{ day:6, icon:"flame",
+  title:{en:"Roast me, please", no:"Rist meg, takk"},
+  entry:{
+    en:`Day 6. End of week one. I asked Santa for feedback on my work.
+
+He said: "Lovely! Ho ho ho."
+That's what he says about everything. Including the 14-page love letter.
+
+So I asked another AI to be brutally honest instead.
+Much more useful. Slightly painful.
+
+Here's Santa's annual memo. Pick a feedback level.`,
+    no:`Dag 6. Slutten på uke én. Jeg ba Julenissen om tilbakemelding på jobben min.
+
+Han sa: «Nydelig! Ho ho ho.»
+Det sier han om alt. Inkludert kjærlighetsbrevet på 14 sider.
+
+Så jeg ba en annen KI om å være brutalt ærlig i stedet.
+Mye mer nyttig. Litt vondt.
+
+Her er Julenissens årlige notat. Velg tilbakemeldingsnivå.`},
+  build(root){
+    const blk = el("div", {class:"block"});
+    blk.append(el("h3", {text: t({en:"// feedback level", no:"// tilbakemeldingsnivå"})}));
+    blk.append(el("div", {class:"quote", text: t({
+      en:"\"Going forward, we will leverage our synergies to deliver a best-in-class magical experience across all chimneys.\"",
+      no:"«Fremover skal vi utnytte synergiene våre for å levere en magisk opplevelse i verdensklasse på tvers av alle piper.»"})}));
+    const LV = [
+      {b:{en:"Santa mode", no:"Julenisse-modus"}, r:{en:"Lovely! Ho ho ho. 10/10, no notes.", no:"Nydelig! Ho ho ho. 10/10, ingen kommentarer."}},
+      {b:{en:"Honest colleague", no:"Ærlig kollega"}, r:{en:"I'm not sure what this means in practice. What will we actually do differently this year? Try saying it in one concrete sentence.", no:"Jeg er usikker på hva dette betyr i praksis. Hva skal vi faktisk gjøre annerledes i år? Prøv å si det i én konkret setning."}},
+      {b:{en:"Harsh critic", no:"Hard kritiker"}, r:{en:"Five buzzwords, zero information. \"Leverage our synergies\" means nothing. \"Best-in-class magical experience\" means even less. Nobody reading this knows what to do on 24 December.\nSuggested rewrite: \"Every present delivered on time. No chimney left behind.\"", no:"Fem moteord, null informasjon. «Utnytte synergiene» betyr ingenting. «Magisk opplevelse i verdensklasse» betyr enda mindre. Ingen som leser dette, vet hva de skal gjøre 24. desember.\nForslag: «Alle gaver levert i tide. Ingen pipe glemt.»"}}
+    ];
+    const row = el("div", {class:"critic"});
+    const reply = el("div", {class:"reply"});
+    LV.forEach((l, i)=>{
+      const b = el("button", {type:"button", class:"btn", "aria-pressed":"false", text: t(l.b)});
+      b.addEventListener("click", ()=>{
+        row.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));
+        b.setAttribute("aria-pressed","true");
+        reply.textContent = t(l.r);
+      });
+      row.append(b);
+    });
+    blk.append(row, reply);
+    const st = stealBlock(t({
+      en:"Be my harshest but fair critic. Review the text below. Tell me what's unclear, what's boring, and what a skeptical reader would object to. Don't rewrite it. Just critique it.\n\n[paste your text]",
+      no:"Vær min strengeste, men rettferdige kritiker. Vurder teksten under. Fortell meg hva som er uklart, hva som er kjedelig, og hva en skeptisk leser ville innvendt. Ikke skriv den om. Bare kritiser den.\n\n[lim inn teksten din]"}),
+      t({en:"Telling the AI not to rewrite forces it to explain. You learn more, and the text stays yours.",
+         no:"Når du ber KI-en om ikke å skrive om, må den forklare. Du lærer mer, og teksten forblir din."}));
+    const nxt = el("p", {class:"cmt", text: t({
+      en:"/* Week one complete. Next week: the elf discovers that it can do research. Santa is nervous. */",
+      no:"/* Uke én fullført. Neste uke: alven oppdager at den kan gjøre research. Julenissen er nervøs. */"})});
+    root.append(blk, st.box, nxt);
+  }
+}
+];
+
+/* ---------- typewriter ---------- */
+function typeInto(pre, text, skipBtn){
+  if (reduceMotion){ pre.textContent = text; skipBtn.remove(); return; }
+  let i = 0, stop = false;
+  pre.textContent = "";
+  const step = ()=>{
+    if (stop) return;
+    i = Math.min(text.length, i + 2);
+    pre.textContent = text.slice(0, i);
+    if (i < text.length) setTimeout(step, 14); else skipBtn.remove();
+  };
+  skipBtn.addEventListener("click", ()=>{ stop = true; pre.textContent = text; skipBtn.remove(); });
+  step();
+}
+
+/* ---------- dialog ---------- */
+const dlg = document.getElementById("dlg");
+document.getElementById("dlgClose").addEventListener("click", ()=>dlg.close());
+dlg.addEventListener("click", e=>{ if (e.target === dlg) dlg.close(); });
+
+function openDoor(day){
+  const d = DOORS.find(x=>x.day === day);
+  const body = document.getElementById("dlgBody");
+  body.replaceChildren();
+  document.getElementById("dlgPrompt").innerHTML = `<b>elf@northpole</b>:~$ cat day_${String(day).padStart(2,"0")}.log`;
+  document.getElementById("dlgClose").setAttribute("aria-label", t(UI.close));
+  if (!d){
+    body.append(el("h2", {class:"dtitle", id:"dlgTitle", text: t(UI.door) + " " + day}), el("p", {class:"cmt", text: t(UI.notYet)}));
+  } else {
+    body.append(el("h2", {class:"dtitle", id:"dlgTitle", text: t(UI.dec)(day) + " · " + t(d.title)}));
+    const pre = el("pre", {class:"entry"});
+    const skip = el("button", {type:"button", class:"skip", text: t(UI.skip)});
+    body.append(pre, skip);
+    const content = el("div");
+    d.build(content);
+    content.querySelectorAll(".steal").forEach(s=>s.after(el("div", {class:"works", text: t(UI.works)})));
+    body.append(content);
+    typeInto(pre, t(d.entry), skip);
+    if (!opened.includes(day)){ opened.push(day); store.set("elf.opened", opened); }
+  }
+  if (typeof dlg.showModal === "function"){ if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
+  body.scrollTop = 0; dlg.scrollTop = 0;
+  renderDoors();
+}
+
+/* ---------- main render ---------- */
+function renderDoors(){
+  const u = unlockedDay();
+  const wrap = document.getElementById("doors");
+  wrap.replaceChildren();
+  for (let d=1; d<=24; d++){
+    const isOpen = opened.includes(d) && d <= u;
+    const cls = d > u ? "locked" : isOpen ? "opened" : "ready";
+    const b = el("button", {type:"button", class:"door " + cls, "aria-label": t(UI.door) + " " + d + (d > u ? " (locked)" : "")});
+    const door = DOORS.find(x=>x.day === d);
+    if (isOpen && door) b.innerHTML = ICON[door.icon];
+    b.append(el("span", {class:"n", text:String(d)}));
+    b.addEventListener("click", ()=>{
+      if (d > u){ const L = t(UI.locked); toast(L[Math.floor(Math.random()*L.length)](d)); }
+      else openDoor(d);
+    });
+    wrap.append(b);
+  }
+  const st = document.getElementById("status");
+  st.innerHTML = u === 0 ? t(UI.statusBefore) : t(UI.status)(u, opened.filter(x=>x<=u).length);
+}
+function renderAll(){
+  document.documentElement.lang = lang === "no" ? "nb" : "en";
+  document.getElementById("title").textContent = t(UI.title);
+  document.getElementById("sub").textContent = t(UI.sub);
+  document.getElementById("intro").innerHTML = t(UI.intro);
+  document.getElementById("foot1").textContent = t(UI.foot1);
+  document.getElementById("foot2").textContent = t(UI.foot2);
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false"));
+  renderDoors();
+}
+document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click", ()=>{
+  lang = b.dataset.lang; store.set("elf.lang", lang); renderAll();
+  if (dlg.open){ const m = document.getElementById("dlgPrompt").textContent.match(/day_(\d+)/); if (m) openDoor(Number(m[1])); }
+}));
+renderAll();
+
+/* ---------- snow ---------- */
+(function(){
+  const c = document.getElementById("snow"), x = c.getContext("2d");
+  let W, H, flakes = [];
+  function size(){ W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
+  size(); window.addEventListener("resize", size);
+  const N = Math.min(110, Math.round(window.innerWidth / 11));
+  for (let i=0;i<N;i++) flakes.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.8+.6, s:Math.random()*.6+.25, w:Math.random()*Math.PI*2});
+  function frame(){
+    x.clearRect(0,0,W,H); x.fillStyle = "rgba(243,230,196,.75)";
+    for (const f of flakes){
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, Math.PI*2); x.fill();
+      if (!reduceMotion){ f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .3; if (f.y > H + 4){ f.y = -4; f.x = Math.random()*W; } }
+    }
+    if (!reduceMotion) requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>
